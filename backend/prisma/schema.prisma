@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @relation(fields: [roleId], references: [id])
+  roleId    String
+  station   Station? @relation(fields: [stationId], references: [id])
+  stationId String?
+  createdAt DateTime @default(now())
+}
+
+model Role {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  permissions Permission[]
+  users       User[]
+}
+
+model Permission {
+  id     String @id @default(uuid())
+  action String
+  role   Role?  @relation(fields: [roleId], references: [id])
+  roleId String?
+
+  @@unique([action, roleId])
+}
+
+
+model Station {
+  id        String  @id @default(uuid())
+  name      String  @unique   // 👈 add this
+  location  String
+  users     User[]
+  createdAt DateTime @default(now())
+}
+
+model Sale {
+  id        Int      @id @default(autoincrement())
+  product   String
+  quantity  Int
+  price     Float
+  total     Float
+  createdAt DateTime @default(now())
+}
+
+model Inventory {
+  id        Int      @id @default(autoincrement())
+  product   String   // Name of the product/fuel (e.g., Petrol, Diesel)
+  quantity  Int      // Stock quantity
+  price     Float    // Price per unit (e.g., price per litre)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
